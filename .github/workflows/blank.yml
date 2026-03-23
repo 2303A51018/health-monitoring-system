@@ -1,0 +1,39 @@
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+mongoose.connect("mongodb://mongo:27017/healthDB");
+
+const HealthSchema = new mongoose.Schema({
+  name: String,
+  heartRate: Number,
+  temperature: Number,
+  status: String
+});
+
+const Health = mongoose.model("Health", HealthSchema);
+
+// Add data
+app.post("/health", async (req, res) => {
+  const { name, heartRate, temperature } = req.body;
+
+  let status = "Normal";
+  if (temperature > 38) status = "High Temperature";
+
+  const data = new Health({ name, heartRate, temperature, status });
+  await data.save();
+
+  res.json(data);
+});
+
+// Get data
+app.get("/health", async (req, res) => {
+  const data = await Health.find();
+  res.json(data);
+});
+
+app.listen(5000, () => console.log("Server running on port 5000"));
